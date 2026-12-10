@@ -12,7 +12,7 @@
 <style>
 :root{color-scheme:dark;--bg:#10131c;--panel:#171923;--line:#343b50;--cyan:#65d9ff;--muted:#9eabc5;--danger:#ff6b6b}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#202b40 0%,var(--bg) 58%);color:#fff;font:15px system-ui,-apple-system,Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:22px}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#202b40 0%,var(--bg) 58%);color:#fff;font:15px system-ui,-apple-system,Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px}
 main{width:min(100%,460px)}
 .brand{display:flex;align-items:center;gap:13px;margin-bottom:28px}
 .logo{width:52px;height:52px;border-radius:16px;background:#202b3b;border:1px solid #3c5368;display:grid;place-items:center;color:var(--cyan);font-size:30px}
@@ -28,9 +28,7 @@ button{border:0;border-radius:12px;background:var(--cyan);color:#101522;padding:
 .engine{padding:12px 5px;border:1px solid var(--line);border-radius:12px;background:#202431;color:#dce7f5;text-align:center;font-size:13px;cursor:pointer}
 .engine.active{border-color:var(--cyan);color:var(--cyan);background:#1d2b38}
 .note{color:#7f8ba4;text-align:center;font-size:11px;margin:18px 0 0}
-.install{display:none;width:100%;padding:14px;margin-top:14px}
-.install.show{display:block}
-
+.install{display:block;width:100%;padding:14px;margin-top:14px}
 /* Favoritos */
 .favs{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
 .favs-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px 3px}
@@ -44,7 +42,6 @@ button{border:0;border-radius:12px;background:var(--cyan);color:#101522;padding:
 .fav a:hover{color:var(--cyan)}
 .fav button{background:transparent;border:0;color:var(--danger);font-size:16px;padding:2px 6px;border-radius:6px;cursor:pointer}
 .fav button:hover{background:#ffffff10}
-
 footer{text-align:center;color:#66738d;font-size:11px;margin-top:20px}
 </style>
 </head>
@@ -65,7 +62,6 @@ footer{text-align:center;color:#66738d;font-size:11px;margin-top:20px}
       <button class="engine" type="button" data-engine="bing">Bing</button>
       <button class="engine" type="button" data-engine="startpage">Startpage</button>
     </div>
-
     <section class="favs" aria-label="Favoritos">
       <div class="favs-head">
         <span>FAVORITOS</span>
@@ -74,7 +70,6 @@ footer{text-align:center;color:#66738d;font-size:11px;margin-top:20px}
       <div id="favList" class="fav-list"></div>
       <p class="fav-empty" id="favEmpty">Aún no tienes favoritos. Escribe una URL y pulsa "+ Añadir".</p>
     </section>
-
     <button id="installBtn" class="install" type="button">Instalar ORION MINIAPP</button>
     <p class="note">Selecciona un buscador o escribe una dirección web.</p>
   </section>
@@ -104,44 +99,26 @@ footer{text-align:center;color:#66738d;font-size:11px;margin-top:20px}
   function toUrl(raw) {
     const value = raw.trim();
     if (!value) return null;
-
-    // 1) Tiene esquema (http, https, ftp, etc.)
     if (/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) {
       try { const u = new URL(value); return u.href; } catch { return null; }
     }
-
-    // 2) localhost o localhost:puerto (con o sin ruta)
-    if (/^localhost(?::\d{1,5})?(?:\/.*)?$/i.test(value)) {
-      return 'http://' + value;
-    }
-
-    // 3) IPv4 opcionalmente con puerto y ruta: 192.168.0.1, 10.0.0.1:8080/x
+    if (/^localhost(?::\d{1,5})?(?:\/.*)?$/i.test(value)) return 'http://' + value;
     if (/^(\d{1,3}\.){3}\d{1,3}(?::\d{1,5})?(?:\/.*)?$/.test(value)) {
       const host = value.split(/[:/]/)[0];
       const ok = host.split('.').every(n => { const v = +n; return v >= 0 && v <= 255; });
       return ok ? 'http://' + value : null;
     }
-
-    // 4) IPv6 entre corchetes: [::1], [2001:db8::1]:8080/x
-    if (/^\[[0-9a-f:]+\](?::\d{1,5})?(?:\/.*)?$/i.test(value)) {
-      return 'http://' + value;
-    }
-
-    // 5) Dominio con TLD válido, opcional puerto y ruta. Sin espacios.
+    if (/^\[[0-9a-f:]+\](?::\d{1,5})?(?:\/.*)?$/i.test(value)) return 'http://' + value;
     if (!/\s/.test(value)) {
       const m = value.match(/^([^\/:?#]+)(:\d{1,5})?([\/?#].*)?$/);
       if (m) {
-        const host = m[1];
-        const labels = host.split('.');
+        const labels = m[1].split('.');
         const tld = labels[labels.length - 1];
-        const hostOk = labels.length >= 2 &&
-          labels.every(l => l.length >= 1 && l.length <= 63) &&
-          TLD.test(tld);
+        const hostOk = labels.length >= 2 && labels.every(l => l.length >= 1 && l.length <= 63) && TLD.test(tld);
         if (hostOk) return 'https://' + value;
       }
     }
-
-    return null; // no parece URL → búsqueda
+    return null;
   }
 
   /* ---------- Navegación ---------- */
@@ -155,12 +132,9 @@ footer{text-align:center;color:#66738d;font-size:11px;margin-top:20px}
     e.preventDefault();
     const value = input.value.trim();
     if (!value) return;
-    // Ctrl/Cmd/Shift + clic en el botón IR → nueva pestaña
     const newTab = e.submitter && (e.submitter.dataset.newtab === '1');
     go(value, newTab);
   });
-
-  // Detectar modificador en el clic del botón IR
   form.querySelector('button[type="submit"]').addEventListener('click', e => {
     e.currentTarget.dataset.newtab = (e.ctrlKey || e.metaKey || e.shiftKey) ? '1' : '0';
   });
@@ -176,14 +150,11 @@ footer{text-align:center;color:#66738d;font-size:11px;margin-top:20px}
 
   /* ---------- Favoritos ---------- */
   const FAV_KEY = 'orion.favs.v1';
-
   function loadFavs() {
     try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; }
     catch { return []; }
   }
-  function saveFavs(list) {
-    localStorage.setItem(FAV_KEY, JSON.stringify(list));
-  }
+  function saveFavs(list) { localStorage.setItem(FAV_KEY, JSON.stringify(list)); }
   function hostOf(url) {
     try { return new URL(url).hostname.replace(/^www\./, ''); }
     catch { return url; }
@@ -213,7 +184,6 @@ footer{text-align:center;color:#66738d;font-size:11px;margin-top:20px}
   function addFav() {
     const raw = input.value.trim();
     if (!raw) { input.focus(); return; }
-    // Si es URL, la normalizamos; si no, avisamos
     const url = toUrl(raw);
     if (!url) {
       input.focus();
@@ -222,7 +192,6 @@ footer{text-align:center;color:#66738d;font-size:11px;margin-top:20px}
       return;
     }
     const list = loadFavs();
-    // Evitar duplicados (comparando sin barra final)
     if (!list.some(u => u.replace(/\/$/, '') === url.replace(/\/$/, ''))) {
       list.unshift(url);
       saveFavs(list);
@@ -236,16 +205,20 @@ footer{text-align:center;color:#66738d;font-size:11px;margin-top:20px}
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     deferredPrompt = e;
-    installBtn.classList.add('show');
+    installBtn.textContent = 'Instalar ORION MINIAPP';
   });
   installBtn.addEventListener('click', async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
+    if (!deferredPrompt) {
+      alert('Si no aparece el cuadro de instalación, abre el menú ⋮ de Chrome y selecciona «Instalar aplicación» o «Añadir a pantalla de inicio». Si esa opción no aparece, comprueba que abriste la web en Chrome mediante HTTPS y vuelve a intentarlo después de cargarla.');
+      return;
+    }
+    const promptEvent = deferredPrompt;
     deferredPrompt = null;
-    installBtn.classList.remove('show');
+    await promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    if (choice.outcome === 'accepted') installBtn.hidden = true;
   });
-  window.addEventListener('appinstalled', () => installBtn.classList.remove('show'));
+  window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
 
   /* ---------- Service Worker ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
